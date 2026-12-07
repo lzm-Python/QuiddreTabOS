@@ -1,3 +1,9 @@
 === Quiddre Tab OS build (linux) ===
 SDK: /usr/local/lib/android/sdk
-cp: cannot create regular file '/home/runner/work/QuiddreTabOS/QuiddreTabOS/android/assets/index.html': No such file or directory
+Note: src/com/quiddre/tabos/MainActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+classes.dex added
+Signer #1 certificate DN: CN=Quiddre Debug, O=Quiddre, C=CN
+Signer #1 certificate SHA-256 digest: a1fb323aa08addba80f2c4fff7f39fabd4ac98e7e2d5bd685b158061c6b7094c
+Signer #1 certificate SHA-1 digest: 7b5a61b860b54a15694f40506b4e57b4b007a55b
+OK -> /home/runner/work/QuiddreTabOS/QuiddreTabOS/dist/QuiddreTabOS-1.0.apk (40K)
