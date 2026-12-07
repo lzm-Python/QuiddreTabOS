@@ -4,6 +4,6 @@ Note: src/com/quiddre/tabos/MainActivity.java uses or overrides a deprecated API
 Note: Recompile with -Xlint:deprecation for details.
 classes.dex added
 Signer #1 certificate DN: CN=Quiddre Debug, O=Quiddre, C=CN
-Signer #1 certificate SHA-256 digest: a1fb323aa08addba80f2c4fff7f39fabd4ac98e7e2d5bd685b158061c6b7094c
-Signer #1 certificate SHA-1 digest: 7b5a61b860b54a15694f40506b4e57b4b007a55b
+Signer #1 certificate SHA-256 digest: 87404f43924b640a6c058646a47fde56cb0b6ccf6c811c191c2d3efa057186e2
+Signer #1 certificate SHA-1 digest: fed7defbb1075c80f4cc5feadef1131f1168ed20
 OK -> /home/runner/work/QuiddreTabOS/QuiddreTabOS/dist/QuiddreTabOS-1.0.apk (40K)
