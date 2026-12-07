@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Quiddre Tab OS</title>
+<style>
+/* ============================================================
+   Quiddre Tab OS 1.0  —  Android 3.0 (API 11) / WebKit 534.13
+   仅使用: 绝对定位 + float + -webkit- 前缀 + ES5
+   ============================================================ */
+
+html,body{
+  margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:#fff;
+  font-family:"Droid Sans","Roboto","Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-size:14px;line-height:1.4;
+  -webkit-user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:rgba(0,0,0,0);
+}
+
+/* ---------- 顶栏 ---------- */
+#statusbar{
+  position:absolute;left:0;right:0;top:0;height:28px;z-index:60;
+  background:-webkit-linear-gradient(top,#121212,#000);
+  border-bottom:1px solid #262626;
+  font-size:12px;color:#b8b8b8;
+}
+#sbLeft{position:absolute;left:10px;top:0;height:28px;line-height:28px;}
+#sbLeft span{margin-right:12px;}
+#sbRight{position:absolute;right:10px;top:0;height:28px;line-height:28px;text-align:right;}
+#sbRight .ico{display:inline-block;vertical-align:middle;margin-left:10px;position:relative;}
+.wifi{width:15px;height:9px;border-top:2px solid #b8b8b8;border-radius:9px 9px 0 0;margin-bottom:3px;}
+.batt{width:20px;height:10px;border:1px solid #999;border-radius:2px;}
+.batt i{position:absolute;left:1px;top:1px;bottom:1px;display:block;background:#7ac943;width:86%;}
+.batt b{position:absolute;right:-3px;top:3px;width:2px;height:4px;background:#999;display:block;}
+#notifDot{width:6px;height:6px;background:#33b5e5;border-radius:3px;display:inline-block;}
+
+/* 通知面板 */
+#notif{
+  position:absolute;right:8px;top:30px;width:300px;z-index:59;
+  background:#1a1a1a;border:1px solid #333;border-radius:6px;
+  box-shadow:0 6px 18px rgba(0,0,0,.7);
+  padding:10px 12px 12px;display:none;
+}
+#notif.on{display:block;}
+#notif h4{margin:0 0 6px;font-size:12px;color:#8a8a8a;font-weight:normal;letter-spacing:1px;}
+#notif .row{padding:7px 0;border-top:1px solid #262626;font-size:13px;color:#ddd;}
+#notif .row b{color:#fff;font-weight:normal;}
+
+/* ---------- 桌面 ---------- */
+#desk{
+  position:absolute;left:0;right:0;top:28px;bottom:52px;z-index:10;overflow:hidden;
+  background:#05070a;
+}
+.wall-space{
+  background:
+    -webkit-radial-gradient(30% 10%, circle, rgba(51,181,229,.22), rgba(0,0,0,0) 55%),
+    -webkit-radial-gradient(85% 90%, circle, rgba(170,102,204,.18), rgba(0,0,0,0) 60%),
+    -webkit-linear-gradient(top,#0b1420,#05070a);
+}
+.wall-aurora{
+  background:
+    -webkit-radial-gradient(20% 85%, circle, rgba(153,204,0,.22), rgba(0,0,0,0) 55%),
+    -webkit-radial-gradient(75% 20%, circle, rgba(51,181,229,.30), rgba(0,0,0,0) 60%),
+    -webkit-linear-gradient(top,#061018,#02070a);
+}
+.wall-black{
+  background:-webkit-linear-gradient(top,#0a0a0a,#000);
+}
+
+#home{position:absolute;left:0;right:0;top:0;bottom:0;}
+
+#homeTop{position:absolute;left:36px;top:18px;right:36px;}
+#bigClock{font-size:52px;font-weight:100;letter-spacing:1px;color:#fff;text-shadow:0 0 18px rgba(51,181,229,.55);line-height:1;}
+#bigDate{font-size:14px;color:#9fb3c0;margin-top:6px;}
+
+#appGrid{position:absolute;left:30px;top:112px;width:540px;}
+
+.tile{
+  float:left;width:25%;text-align:center;padding:14px 0 6px;
+}
+
+/* 右侧状态小组件 */
+#widget{
+  position:absolute;right:36px;top:118px;width:300px;
+  background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:6px;padding:16px 18px 18px;
+}
+#widget .wt{font-size:11px;color:#7d8f9a;letter-spacing:2px;margin-bottom:12px;}
+#widget .wr{padding:9px 0;border-top:1px solid rgba(255,255,255,.07);font-size:13px;color:#c8d4dc;}
+#widget .wr:first-of-type{border-top:none;}
+#widget .wr b{float:right;color:#fff;font-weight:normal;}
+#widget .tip{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07);font-size:12px;color:#7d8f9a;line-height:1.7;}
+.icon{
+  width:62px;height:62px;margin:0 auto;position:relative;
+  border-radius:13px;
+  box-shadow:0 3px 8px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.tile .lbl{display:block;margin-top:7px;font-size:12px;color:#d7e2e9;text-shadow:0 1px 3px #000;}
+.tile:active .icon{-webkit-transform:scale(.92);}
+
+/* 图标：全部由 div 绘制 */
+.i-clock{background:-webkit-linear-gradient(top,#4fc3f7,#0277bd);}
+.i-clock .face{position:absolute;left:13px;top:13px;width:32px;height:32px;border:2px solid #fff;border-radius:50%;}
+.i-clock .h{position:absolute;left:30px;top:20px;width:2px;height:12px;background:#fff;transform-origin:bottom;-webkit-transform-origin:bottom center;}
+.i-clock .m{position:absolute;left:30px;top:16px;width:2px;height:16px;background:#fff;transform-origin:bottom;-webkit-transform-origin:bottom center;}
+
+.i-calc{background:-webkit-linear-gradient(top,#546e7a,#263238);}
+.i-calc .d{position:absolute;left:12px;right:12px;top:11px;height:9px;background:rgba(255,255,255,.85);border-radius:2px;}
+.i-calc .k{position:absolute;width:10px;height:10px;background:rgba(255,255,255,.6);border-radius:2px;}
+.i-calc .k1{left:12px;top:28px;} .i-calc .k2{left:26px;top:28px;} .i-calc .k3{left:40px;top:28px;}
+.i-calc .k4{left:12px;top:42px;} .i-calc .k5{left:26px;top:42px;} .i-calc .k6{left:40px;top:42px;background:#ffbb33;}
+
+.i-note{background:-webkit-linear-gradient(top,#ffe082,#f9a825);}
+.i-note .p{position:absolute;left:14px;top:11px;width:34px;height:40px;background:#fffdf5;border-radius:3px;}
+.i-note .l{position:absolute;left:19px;height:2px;background:#d8cba0;width:24px;}
+.i-note .l1{top:21px;} .i-note .l2{top:28px;} .i-note .l3{top:35px;width:16px;}
+
+.i-sketch{background:-webkit-linear-gradient(top,#b39ddb,#512da8);}
+.i-sketch .s1{position:absolute;left:12px;top:16px;width:38px;height:6px;background:#fff;border-radius:3px;-webkit-transform:rotate(-18deg);}
+.i-sketch .s2{position:absolute;left:12px;top:30px;width:30px;height:6px;background:#ffd54f;border-radius:3px;-webkit-transform:rotate(-18deg);}
+.i-sketch .s3{position:absolute;left:12px;top:44px;width:22px;height:6px;background:#4dd0e1;border-radius:3px;-webkit-transform:rotate(-18deg);}
+
+.i-files{background:-webkit-linear-gradient(top,#4db6ac,#00695c);}
+.i-files .f1{position:absolute;left:12px;top:24px;width:38px;height:24px;background:#fff;border-radius:3px;}
+.i-files .f2{position:absolute;left:12px;top:18px;width:16px;height:8px;background:#fff;border-radius:3px 3px 0 0;}
+
+.i-web{background:-webkit-linear-gradient(top,#7986cb,#283593);}
+.i-web .g{position:absolute;left:13px;top:13px;width:36px;height:36px;border:2px solid #fff;border-radius:50%;}
+.i-web .gh{position:absolute;left:14px;top:30px;width:34px;height:2px;background:#fff;}
+.i-web .gv{position:absolute;left:30px;top:14px;width:2px;height:34px;background:#fff;}
+
+.i-set{background:-webkit-linear-gradient(top,#90a4ae,#37474f);}
+.i-set .b{position:absolute;left:14px;width:34px;height:2px;background:#fff;}
+.i-set .b1{top:20px;} .i-set .b2{top:30px;} .i-set .b3{top:40px;}
+.i-set .c{position:absolute;width:10px;height:10px;border:2px solid #fff;border-radius:5px;background:#37474f;}
+.i-set .c1{left:18px;top:16px;} .i-set .c2{left:34px;top:26px;} .i-set .c3{left:24px;top:36px;}
+
+.i-about{background:-webkit-linear-gradient(top,#424242,#111);}
+.i-about .t{position:absolute;left:0;right:0;top:14px;text-align:center;font-size:30px;color:#33b5e5;font-family:Georgia,serif;}
+
+/* 页面点 */
+#dots{position:absolute;left:0;right:0;bottom:12px;text-align:center;}
+#dots i{display:inline-block;width:7px;height:7px;border-radius:4px;background:#3a3a3a;margin:0 4px;}
+#dots i.on{background:#33b5e5;width:18px;}
+
+/* ---------- 应用窗口 ---------- */
+#wins{position:absolute;left:0;right:0;top:28px;bottom:52px;z-index:20;overflow:hidden;}
+.win{
+  position:absolute;left:0;right:0;top:0;bottom:0;background:#0b0b0b;
+  -webkit-transform:translateX(100%);
+  -webkit-transition:-webkit-transform .2s ease-out;
+}
+.win.on{-webkit-transform:translateX(0);}
+.titlebar{
+  position:absolute;left:0;right:0;top:0;height:42px;
+  background:-webkit-linear-gradient(top,#242424,#141414);
+  border-bottom:2px solid #33b5e5;
+}
+.titlebar .ttl{position:absolute;left:14px;top:0;height:42px;line-height:42px;font-size:15px;color:#fff;}
+.titlebar .close{
+  position:absolute;right:6px;top:6px;width:44px;height:30px;line-height:28px;text-align:center;
+  font-size:18px;color:#cfcfcf;border:1px solid #3a3a3a;border-radius:4px;
+  background:-webkit-linear-gradient(top,#2b2b2b,#1b1b1b);
+}
+.titlebar .close:active{background:#333;}
+.wbody{position:absolute;left:0;right:0;top:44px;bottom:0;overflow:auto;padding:16px;}
+
+/* ---------- 系统栏 ---------- */
+#sysbar{
+  position:absolute;left:0;right:0;top:auto;bottom:0;height:52px;z-index:60;
+  background:-webkit-linear-gradient(top,#1b1b1b,#0d0d0d);
+  border-top:1px solid #2b2b2b;
+}
+.sbtn{
+  position:absolute;top:8px;width:74px;height:36px;border-radius:5px;
+  background:-webkit-linear-gradient(top,#262626,#171717);
+  border:1px solid #333;color:#cfcfcf;text-align:center;line-height:34px;font-size:12px;
+}
+.sbtn:active{background:#0a0a0a;color:#fff;}
+#btnBack{left:10px;}
+#btnHome{left:96px;}
+#btnRec{left:182px;}
+#sysClock{position:absolute;right:16px;top:0;height:52px;line-height:52px;font-size:13px;color:#9a9a9a;}
+
+/* 最近任务 */
+#recent{
+  position:absolute;left:0;right:0;top:28px;bottom:52px;z-index:55;display:none;
+  background:rgba(0,0,0,.86);
+}
+#recent.on{display:block;}
+#recent .h{color:#8a8a8a;font-size:12px;letter-spacing:2px;position:absolute;left:24px;top:18px;}
+#recentList{position:absolute;left:24px;top:48px;right:24px;}
+.card{
+  float:left;width:150px;height:104px;margin:0 14px 14px 0;border-radius:5px;
+  background:-webkit-linear-gradient(top,#232323,#141414);border:1px solid #3a3a3a;
+  position:relative;
+}
+.card:active{border-color:#33b5e5;}
+.card .cn{position:absolute;left:0;right:0;top:38px;text-align:center;font-size:13px;color:#ddd;}
+.card .ci{position:absolute;left:0;right:0;top:10px;text-align:center;font-size:11px;color:#5a5a5a;letter-spacing:1px;}
+
+/* ---------- 通用控件 ---------- */
+.h2{font-size:12px;color:#6f7a80;letter-spacing:1px;margin:18px 0 8px;}
+.h2:first-child{margin-top:0;}
+.row{
+  background:#151515;border:1px solid #242424;border-radius:4px;
+  padding:12px 14px;margin-bottom:8px;font-size:14px;color:#dcdcdc;position:relative;
+}
+.row .v{position:absolute;right:14px;top:12px;color:#8b959b;font-size:13px;}
+.row:active{background:#1d1d1d;}
+.sw{position:absolute;right:14px;top:11px;width:46px;height:22px;border-radius:12px;background:#3a3a3a;}
+.sw i{position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:9px;background:#8a8a8a;}
+.sw.on{background:#1d4f63;}
+.sw.on i{left:26px;background:#33b5e5;}
+.dot{display:inline-block;width:26px;height:26px;border-radius:14px;margin-right:10px;border:2px solid #2a2a2a;}
+.dot.on{border-color:#fff;}
+
+.btn{
+  display:inline-block;padding:9px 16px;border-radius:4px;font-size:13px;color:#e8e8e8;
+  background:-webkit-linear-gradient(top,#2e2e2e,#1c1c1c);border:1px solid #3a3a3a;
+}
+.btn:active{background:#111;}
+.btn.pri{background:-webkit-linear-gradient(top,#3aa8d8,#1f7ea8);border-color:#2a8ab5;color:#fff;}
+
+input.f, textarea.f{
+  width:100%;-webkit-box-sizing:border-box;box-sizing:border-box;
+  background:#101010;border:1px solid #2c2c2c;border-radius:4px;color:#eee;
+  padding:9px 10px;font-size:14px;font-family:inherit;outline:none;
+}
+input.f:focus,textarea.f:focus{border-color:#33b5e5;}
+
+/* ---------- 时钟 ---------- */
+.cwrap{text-align:center;padding-top:20px;}
+.cface{
+  width:250px;height:250px;margin:0 auto;position:relative;border-radius:50%;
+  background:-webkit-radial-gradient(center,circle,#141b21,#080b0e);
+  border:2px solid #2b3a44;
+  box-shadow:0 0 30px rgba(51,181,229,.25), inset 0 0 40px rgba(0,0,0,.8);
+}
+.tick{position:absolute;left:50%;top:50%;width:2px;height:250px;margin-left:-1px;margin-top:-125px;}
+.tick b{display:block;width:2px;height:8px;background:#39505e;}
+.hand{position:absolute;left:50%;bottom:50%;-webkit-transform-origin:bottom center;transform-origin:bottom center;border-radius:2px;}
+.hh{width:5px;height:62px;margin-left:-2px;background:#e8f4f8;}
+.mh{width:4px;height:96px;margin-left:-2px;background:#cfe9f3;}
+.sh{width:2px;height:112px;margin-left:-1px;background:#33b5e5;}
+.pin{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:6px;background:#33b5e5;}
+.cdig{font-size:38px;font-weight:100;margin-top:26px;letter-spacing:2px;color:#fff;}
+.cdate{font-size:14px;color:#8fa3ad;margin-top:8px;}
+
+/* ---------- 计算器 ---------- */
+#calcDisp{
+  height:78px;line-height:78px;text-align:right;padding-right:18px;font-size:34px;
+  color:#fff;background:#0a0a0a;border:1px solid #232323;border-radius:5px;
+  overflow:hidden;margin-bottom:12px;
+}
+#calcPad{overflow:hidden;}
+.cbtn{
+  float:left;width:25%;height:62px;line-height:62px;text-align:center;font-size:20px;
+  color:#e6e6e6;-webkit-box-sizing:border-box;box-sizing:border-box;
+  border-right:1px solid #0b0b0b;border-bottom:1px solid #0b0b0b;
+  background:-webkit-linear-gradient(top,#262626,#181818);
+}
+.cbtn:active{background:#0d0d0d;}
+.cbtn.op{color:#33b5e5;}
+.cbtn.eq{background:-webkit-linear-gradient(top,#3aa8d8,#1f7ea8);color:#fff;width:50%;}
+
+/* ---------- 便签 ---------- */
+#noteList{float:left;width:32%;-webkit-box-sizing:border-box;box-sizing:border-box;padding-right:12px;}
+.nitem{
+  background:#161616;border:1px solid #262626;border-radius:4px;padding:10px 12px;margin-bottom:8px;
+}
+.nitem.on{border-color:#33b5e5;}
+.nitem b{display:block;font-weight:normal;font-size:13px;color:#eaeaea;white-space:nowrap;overflow:hidden;}
+.nitem span{display:block;font-size:11px;color:#6f7a80;margin-top:3px;}
+#noteEdit{float:left;width:68%;-webkit-box-sizing:border-box;box-sizing:border-box;}
+#noteEdit input.f{margin-bottom:8px;}
+#noteEdit textarea.f{height:300px;resize:none;}
+
+/* ---------- 画板 ---------- */
+#penBar{margin-bottom:10px;}
+#penBar .sw2{display:inline-block;width:30px;height:30px;border-radius:15px;margin-right:8px;border:2px solid #2a2a2a;vertical-align:middle;}
+#penBar .sw2.on{border-color:#fff;}
+#cv{display:block;background:#fff;border-radius:4px;border:1px solid #333;}
+
+/* ---------- 文件 ---------- */
+#fsPath{font-size:12px;color:#6f7a80;margin-bottom:10px;}
+.fitem{padding:13px 14px;background:#151515;border:1px solid #242424;border-radius:4px;margin-bottom:6px;}
+.fitem:active{background:#1e1e1e;}
+.fitem i{display:inline-block;width:16px;height:12px;background:#4db6ac;border-radius:2px;margin-right:10px;vertical-align:middle;}
+.fitem i.f{background:#5a6b73;height:14px;width:11px;border-radius:1px;}
+.fitem em{float:right;color:#67737a;font-style:normal;font-size:12px;}
+
+/* ---------- 浏览器 ---------- */
+#urlBar{overflow:hidden;margin-bottom:10px;}
+#urlBar input.f{float:left;width:70%;}
+#urlBar .btn{float:right;width:24%;text-align:center;padding:9px 0;}
+#fr{width:100%;height:380px;border:1px solid #2c2c2c;background:#fff;border-radius:4px;}
+#webStart{color:#7d8a92;font-size:13px;line-height:1.8;}
+
+/* ---------- 提示 ---------- */
+#toast{
+  position:absolute;left:50%;bottom:80px;margin-left:-110px;width:220px;
+  background:rgba(20,20,20,.95);border:1px solid #3a3a3a;border-radius:6px;
+  color:#eaeaea;font-size:13px;text-align:center;padding:10px 0;z-index:99;
+  opacity:0;-webkit-transition:opacity .25s linear;
+}
+#toast.on{opacity:1;}
+</style>
+<style id="themeStyle"></style>
+</head>
+<body>
+
+<div id="statusbar">
+  <div id="sbLeft">
+    <span id="sbName" style="color:#e6e6e6;">Quiddre Tab OS</span>
+    <span id="notifDot"></span>
+  </div>
+  <div id="sbRight">
+    <span id="sbTime">--:--</span>
+    <span class="ico wifi"></span>
+    <span class="ico batt"><i id="battFill"></i><b></b></span>
+  </div>
+</div>
+
+<div id="notif">
+  <h4>通知</h4>
+  <div class="row" style="border-top:none;padding-left:0;padding-right:0;">
+    <b>系统</b><br><span style="color:#8f9aa0;font-size:12px;">Quiddre Tab OS 运行正常，内核 WebKit 534.13。</span>
+  </div>
+  <div class="row" style="border-top:1px solid #262626;padding-left:0;padding-right:0;">
+    <b>提示</b><br><span style="color:#8f9aa0;font-size:12px;">长按桌面图标可查看应用信息。</span>
+  </div>
+  <div class="row" style="border-top:1px solid #262626;padding-left:0;padding-right:0;">
+    <b>电量</b><br><span style="color:#8f9aa0;font-size:12px;">剩余 <span id="notifBatt">86</span>%，预计可用 6 小时。</span>
+  </div>
+</div>
+
+<div id="desk" class="wall-space">
+  <div id="home">
+    <div id="homeTop">
+      <div id="bigClock">--:--</div>
+      <div id="bigDate">--</div>
+    </div>
+    <div id="appGrid"></div>
+    <div id="widget">
+      <div class="wt">系统状态</div>
+      <div class="wr">电量<b>86%</b></div>
+      <div class="wr">存储<b>6.4 / 16 GB</b></div>
+      <div class="wr">网络<b>Wi-Fi 已连接</b></div>
+      <div class="wr">运行时间<b id="wUptime">00:00</b></div>
+      <div class="tip">提示：点击底部系统栏的「最近」可切换已打开的应用。</div>
+    </div>
+    <div id="dots"><i class="on"></i><i></i><i></i></div>
+  </div>
+</div>
+
+<div id="wins"></div>
+
+<div id="recent">
+  <div class="h">最近使用</div>
+  <div id="recentList"></div>
+</div>
+
+<div id="sysbar">
+  <div class="sbtn" id="btnBack">◀ 返回</div>
+  <div class="sbtn" id="btnHome">● 主页</div>
+  <div class="sbtn" id="btnRec">▣ 最近</div>
+  <div id="sysClock">--:--</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   Quiddre Tab OS 1.0 —— ES5 内核，无任何外部依赖
+   ============================================================ */
+(function(){
+"use strict";
+
+/* ---------- 持久化 ---------- */
+var KEY = "qtabos_v1";
+var S = {
+  theme:"blue", wall:"space", h24:true, secs:true,
+  notes:[{t:"欢迎",b:"这是 Quiddre Tab OS 的便签。\n内容保存在本机 localStorage 中。",ts:0}]
+};
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var o = JSON.parse(raw);
+      for(var k in o){ if(o.hasOwnProperty(k)) S[k]=o[k]; }
+    }
+  }catch(e){}
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ---------- 主题 ---------- */
+var THEMES = {
+  blue:  {main:"#33b5e5", deep:"#0e6a8c"},
+  green: {main:"#99cc00", deep:"#5c7a00"},
+  orange:{main:"#ffbb33", deep:"#a8761a"},
+  purple:{main:"#aa66cc", deep:"#6a3d85"}
+};
+function applyTheme(){
+  var t = THEMES[S.theme] || THEMES.blue;
+  document.getElementById("themeStyle").innerHTML =
+    ".titlebar{border-bottom-color:"+t.main+"!important;}"+
+    ".sw.on{background:"+t.deep+"!important;}.sw.on i{background:"+t.main+"!important;}"+
+    ".nitem.on{border-color:"+t.main+"!important;}"+
+    ".btn.pri{background:"+t.main+"!important;border-color:"+t.main+"!important;color:#06202b!important;}"+
+    "#notifDot{background:"+t.main+"!important;}"+
+    ".cbtn.op{color:"+t.main+"!important;}"+
+    ".pin,.sh{background:"+t.main+"!important;}"+
+    ".fitem i{background:"+t.main+"!important;}"+
+    ".cface{border-color:"+t.deep+"!important;box-shadow:0 0 30px "+t.main+"44, inset 0 0 40px rgba(0,0,0,.8)!important;}";
+  var desk = document.getElementById("desk");
+  desk.className = "wall-" + S.wall;
+  var bs = document.getElementsByTagName("body")[0];
+  bs.className = "theme-" + S.theme;
+}
+
+/* ---------- 时间 ---------- */
+function pad(n){ return n<10 ? "0"+n : ""+n; }
+function two(n){ return pad(n); }
+function fmtTime(d, withSec){
+  var h = d.getHours(), m = d.getMinutes();
+  var s = "";
+  if(!S.h24){
+    var ap = h>=12 ? "PM" : "AM";
+    h = h%12; if(h===0) h=12;
+    s = " " + ap;
+  }
+  var t = (S.h24 ? two(h) : (h<10?"&nbsp;"+h:""+h)) + ":" + two(m);
+  if(withSec && S.secs) t += ":" + two(d.getSeconds());
+  return t + s;
+}
+var WD = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
+function fmtDate(d){
+  return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日  "+WD[d.getDay()];
+}
+var battLevel = 86;
+var BOOT = (new Date()).getTime();
+function uptimeStr(){
+  var s = Math.floor(((new Date()).getTime() - BOOT)/1000);
+  return two(Math.floor(s/60)) + ":" + two(s%60);
+}
+function tick(){
+  var d = new Date();
+  document.getElementById("bigClock").innerHTML = fmtTime(d,false);
+  document.getElementById("bigDate").innerHTML = fmtDate(d);
+  document.getElementById("sbTime").innerHTML = fmtTime(d,false);
+  document.getElementById("sysClock").innerHTML = fmtTime(d,true);
+  var up = document.getElementById("wUptime");
+  if(up) up.innerHTML = uptimeStr();
+  if(curId === "clock") updClock(d);
+}
+
+/* ---------- 应用注册 ---------- */
+var APPS = [];
+function defApp(id, name, iconCls, build){ APPS.push({id:id,name:name,icon:iconCls,build:build}); }
+function appById(id){
+  for(var i=0;i<APPS.length;i++){ if(APPS[i].id===id) return APPS[i]; }
+  return null;
+}
+
+/* ---------- 桌面图标 ---------- */
+function renderHome(){
+  var g = document.getElementById("appGrid"), html = "";
+  for(var i=0;i<APPS.length;i++){
+    var a = APPS[i];
+    html += '<div class="tile" onclick="QTab.open(\''+a.id+'\')">'+
+            '<div class="icon '+a.icon+'">'+iconInner(a.icon)+'</div>'+
+            '<span class="lbl">'+a.name+'</span></div>';
+  }
+  g.innerHTML = html;
+}
+function iconInner(cls){
+  if(cls==="i-clock")  return '<div class="face"></div><div class="h"></div><div class="m"></div>';
+  if(cls==="i-calc")   return '<div class="d"></div><div class="k k1"></div><div class="k k2"></div><div class="k k3"></div><div class="k k4"></div><div class="k k5"></div><div class="k k6"></div>';
+  if(cls==="i-note")   return '<div class="p"></div><div class="l l1"></div><div class="l l2"></div><div class="l l3"></div>';
+  if(cls==="i-sketch") return '<div class="s1"></div><div class="s2"></div><div class="s3"></div>';
+  if(cls==="i-files")  return '<div class="f1"></div><div class="f2"></div>';
+  if(cls==="i-web")    return '<div class="g"></div><div class="gh"></div><div class="gv"></div>';
+  if(cls==="i-set")    return '<div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="c c1"></div><div class="c c2"></div><div class="c c3"></div>';
+  if(cls==="i-about")  return '<div class="t">i</div>';
+  return "";
+}
+
+/* ---------- 窗口管理 ---------- */
+var curId = "", opened = [], recents = [];
+function el(id){ return document.getElementById(id); }
+
+function openApp(id){
+  if(!appById(id)) return;
+  if(location.hash !== "#app/"+id){ location.hash = "app/"+id; }
+  else showWin(id);
+}
+function showWin(id){
+  var a = appById(id); if(!a) return;
+  var host = el("wins");
+  var nodes = host.getElementsByTagName("div");
+  /* 关闭除目标外的窗口 */
+  var keep = null;
+  var list = host.childNodes, dels = [];
+  for(var i=0;i<list.length;i++){
+    var n = list[i];
+    if(n.nodeType===1 && n.className.indexOf("win")===0){
+      if(n.getAttribute("data-app")===id) keep = n; else dels.push(n);
+    }
+  }
+  for(var j=0;j<dels.length;j++){ host.removeChild(dels[j]); }
+
+  if(!keep){
+    keep = document.createElement("div");
+    keep.className = "win";
+    keep.setAttribute("data-app", id);
+    keep.innerHTML = '<div class="titlebar"><span class="ttl">'+a.name+'</span>'+
+                     '<div class="close" onclick="QTab.home()">✕</div></div>'+
+                     '<div class="wbody" id="body_'+id+'"></div>';
+    host.appendChild(keep);
+    a.build(el("body_"+id));
+    setTimeout(function(){ keep.className = "win on"; }, 20);
+  }else{
+    keep.className = "win on";
+  }
+  curId = id;
+  remember(id);
+  el("recent").className = "";
+}
+function hideAll(){
+  var host = el("wins");
+  var list = host.childNodes, dels = [];
+  for(var i=0;i<list.length;i++){
+    if(list[i].nodeType===1) dels.push(list[i]);
+  }
+  for(var j=0;j<dels.length;j++){ host.removeChild(dels[j]); }
+  curId = "";
+}
+function remember(id){
+  var out = [id];
+  for(var i=0;i<recents.length;i++){ if(recents[i]!==id) out.push(recents[i]); }
+  recents = out.slice(0,8);
+}
+
+/* 路由 */
+function route(){
+  var h = location.hash || "";
+  if(h.indexOf("#app/")===0){
+    var id = h.substring(5);
+    if(appById(id)) { showWin(id); return; }
+  }
+  hideAll();
+  el("recent").className = "";
+}
+window.onhashchange = route;
+
+/* ---------- 提示 ---------- */
+var toastTimer = null;
+function toast(msg){
+  var t = el("toast");
+  t.innerHTML = msg;
+  t.className = "on";
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = ""; }, 1600);
+}
+
+/* ============================================================
+   应用 1：时钟
+   ============================================================ */
+var cHands = null;
+function buildClock(b){
+  var html = '<div class="cwrap"><div class="cface" id="cface">';
+  for(var i=0;i<12;i++){
+    html += '<div class="tick" style="-webkit-transform:rotate('+(i*30)+'deg);transform:rotate('+(i*30)+'deg);"><b></b></div>';
+  }
+  html += '<div class="hand hh" id="hH"></div><div class="hand mh" id="hM"></div>'+
+          '<div class="hand sh" id="hS"></div><div class="pin"></div></div>'+
+          '<div class="cdig" id="cdig">--:--</div><div class="cdate" id="cdate"></div></div>';
+  b.innerHTML = html;
+  updClock(new Date());
+}
+function updClock(d){
+  var h = d.getHours()%12, m = d.getMinutes(), s = d.getSeconds();
+  var hd = h*30 + m*0.5, md = m*6 + s*0.1, sd = s*6;
+  var a = el("hH"), b = el("hM"), c = el("hS");
+  if(a){ a.style.webkitTransform = "rotate("+hd+"deg)"; a.style.transform = "rotate("+hd+"deg)"; }
+  if(b){ b.style.webkitTransform = "rotate("+md+"deg)"; b.style.transform = "rotate("+md+"deg)"; }
+  if(c){ c.style.webkitTransform = "rotate("+sd+"deg)"; c.style.transform = "rotate("+sd+"deg)"; }
+  var dg = el("cdig"), dt = el("cdate");
+  if(dg) dg.innerHTML = fmtTime(d, true);
+  if(dt) dt.innerHTML = fmtDate(d);
+}
+
+/* ============================================================
+   应用 2：计算器
+   ============================================================ */
+var calcExpr = "", calcShown = "0";
+function buildCalc(b){
+  var keys = ["C","±","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","0",".","="];
+  var html = '<div id="calcDisp">0</div><div id="calcPad">';
+  for(var i=0;i<keys.length;i++){
+    var k = keys[i], cls = "cbtn";
+    if("÷×−+".indexOf(k)>=0) cls += " op";
+    if(k==="=") cls += " eq";
+    html += '<div class="'+cls+'" onclick="QTab.calc(\''+k+'\')">'+k+'</div>';
+  }
+  /* “=” 单独占两格宽，用 0 补位 */
+  html += '</div>';
+  b.innerHTML = html;
+  calcExpr = ""; calcShown = "0";
+  el("calcDisp").innerHTML = "0";
+}
+function calcPress(k){
+  var disp = el("calcDisp");
+  if(!disp) return;
+  if(k==="C"){ calcExpr=""; disp.innerHTML="0"; return; }
+  if(k==="±"){ if(calcExpr && /^-?[0-9.]+$/.test(calcExpr)){ calcExpr = calcExpr.charAt(0)==="-" ? calcExpr.substring(1) : "-"+calcExpr; disp.innerHTML=calcExpr; } return; }
+  if(k==="="){
+    var e = calcExpr.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-");
+    if(!e) return;
+    if(!/^[0-9+\-*/.%() ]+$/.test(e)){ disp.innerHTML="错误"; calcExpr=""; return; }
+    try{
+      var r = eval(e);
+      if(typeof r !== "number" || !isFinite(r)){ disp.innerHTML="错误"; calcExpr=""; return; }
+      r = Math.round(r*1e10)/1e10;
+      calcExpr = ""+r;
+      disp.innerHTML = ""+r;
+    }catch(err){ disp.innerHTML="错误"; calcExpr=""; }
+    return;
+  }
+  if(k==="%"){
+    if(calcExpr){ calcExpr += "%"; disp.innerHTML = calcExpr; }
+    return;
+  }
+  calcExpr += k;
+  disp.innerHTML = calcExpr;
+}
+
+/* ============================================================
+   应用 3：便签
+   ============================================================ */
+var noteIdx = 0;
+function buildNotes(b){
+  b.innerHTML =
+    '<div style="overflow:hidden;">'+
+      '<div id="noteList"></div>'+
+      '<div id="noteEdit">'+
+        '<input class="f" id="noteTitle" placeholder="标题" />'+
+        '<textarea class="f" id="noteBody" placeholder="写点什么…"></textarea>'+
+        '<div style="margin-top:10px;">'+
+          '<span class="btn pri" onclick="QTab.noteSave()">保存</span>&nbsp;'+
+          '<span class="btn" onclick="QTab.noteNew()">新建</span>&nbsp;'+
+          '<span class="btn" onclick="QTab.noteDel()">删除</span>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  renderNotes();
+}
+function renderNotes(){
+  var list = el("noteList"); if(!list) return;
+  var html = "";
+  for(var i=0;i<S.notes.length;i++){
+    var n = S.notes[i];
+    var cls = (i===noteIdx) ? "nitem on" : "nitem";
+    html += '<div class="'+cls+'" onclick="QTab.noteSel('+i+')"><b>'+
+            (n.t || "无标题")+'</b><span>'+(n.b ? n.b.substring(0,14).replace(/\n/g," ") : "空便签")+'</span></div>';
+  }
+  list.innerHTML = html;
+  var t = el("noteTitle"), bd = el("noteBody");
+  if(t && S.notes[noteIdx]){ t.value = S.notes[noteIdx].t || ""; }
+  if(bd && S.notes[noteIdx]){ bd.value = S.notes[noteIdx].b || ""; }
+}
+function noteSel(i){ noteIdx = i; renderNotes(); }
+function noteSave(){
+  var t = el("noteTitle"), bd = el("noteBody");
+  if(!S.notes[noteIdx]) return;
+  S.notes[noteIdx].t = t.value;
+  S.notes[noteIdx].b = bd.value;
+  S.notes[noteIdx].ts = (new Date()).getTime();
+  save(); renderNotes(); toast("已保存");
+}
+function noteNew(){
+  S.notes.unshift({t:"",b:"",ts:(new Date()).getTime()});
+  noteIdx = 0; save(); renderNotes(); toast("新建便签");
+}
+function noteDel(){
+  if(S.notes.length<=1){ toast("至少保留一条"); return; }
+  S.notes.splice(noteIdx,1);
+  if(noteIdx>=S.notes.length) noteIdx = S.notes.length-1;
+  save(); renderNotes(); toast("已删除");
+}
+
+/* ============================================================
+   应用 4：画板
+   ============================================================ */
+var penColor = "#222222", penSize = 4, drawing = false, lastP = null;
+function buildSketch(b){
+  b.innerHTML =
+    '<div id="penBar">'+
+      '<span class="sw2 on" style="background:#222" onclick="QTab.pen(this,\'#222222\',4)"></span>'+
+      '<span class="sw2" style="background:#d32f2f" onclick="QTab.pen(this,\'#d32f2f\',4)"></span>'+
+      '<span class="sw2" style="background:#1976d2" onclick="QTab.pen(this,\'#1976d2\',4)"></span>'+
+      '<span class="sw2" style="background:#388e3c" onclick="QTab.pen(this,\'#388e3c\',4)"></span>'+
+      '<span class="sw2" style="background:#f9a825" onclick="QTab.pen(this,\'#f9a825\',4)"></span>'+
+      '<span class="btn" style="margin-left:10px" onclick="QTab.penWide()">粗笔</span>&nbsp;'+
+      '<span class="btn" onclick="QTab.clearCanvas()">清空</span>'+
+    '</div>'+
+    '<canvas id="cv"></canvas>'+
+    '<div style="color:#67737a;font-size:12px;margin-top:8px;">用手指在白色区域书写或绘画</div>';
+  var cv = el("cv");
+  var w = Math.max(320, b.clientWidth - 34), h = Math.max(240, b.clientHeight - 110);
+  cv.width = w; cv.height = h;
+  var ctx = cv.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,w,h);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+
+  function pos(e){
+    var r = cv.getBoundingClientRect();
+    var p = e.touches ? e.touches[0] : e;
+    return {x:p.clientX - r.left, y:p.clientY - r.top};
+  }
+  function down(e){
+    drawing = true; lastP = pos(e);
+    if(e.preventDefault) e.preventDefault();
+  }
+  function move(e){
+    if(!drawing) return;
+    var p = pos(e);
+    ctx.strokeStyle = penColor; ctx.lineWidth = penSize;
+    ctx.beginPath(); ctx.moveTo(lastP.x,lastP.y); ctx.lineTo(p.x,p.y); ctx.stroke();
+    lastP = p;
+    if(e.preventDefault) e.preventDefault();
+  }
+  function up(e){ drawing = false; if(e.preventDefault) e.preventDefault(); }
+
+  if(cv.addEventListener){
+    cv.addEventListener("touchstart", down, false);
+    cv.addEventListener("touchmove", move, false);
+    cv.addEventListener("touchend", up, false);
+    cv.addEventListener("mousedown", down, false);
+    cv.addEventListener("mousemove", move, false);
+    cv.addEventListener("mouseup", up, false);
+  }
+}
+function pen(node, color, size){
+  penColor = color; penSize = size;
+  var bar = el("penBar"), all = bar.getElementsByTagName("span");
+  for(var i=0;i<all.length;i++){ if(all[i].className==="sw2" || all[i].className==="sw2 on") all[i].className="sw2"; }
+  node.className = "sw2 on";
+}
+function penWide(){ penSize = penSize===4 ? 12 : 4; toast(penSize===4?"细笔":"粗笔"); }
+function clearCanvas(){
+  var cv = el("cv"); if(!cv) return;
+  var ctx = cv.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,cv.width,cv.height);
+  toast("画布已清空");
+}
+
+/* ============================================================
+   应用 5：文件管理器
+   ============================================================ */
+var FS = {n:"内部存储", t:"d", c:[
+  {n:"Download", t:"d", c:[
+    {n:"quiddre-tab-os-1.0.apk", t:"f", s:"486 KB"},
+    {n:"screenshot-01.png", t:"f", s:"212 KB"}
+  ]},
+  {n:"Pictures", t:"d", c:[
+    {n:"wallpaper-space.jpg", t:"f", s:"1.4 MB"},
+    {n:"wallpaper-aurora.jpg", t:"f", s:"1.1 MB"}
+  ]},
+  {n:"Music", t:"d", c:[
+    {n:"ringtone-holo.ogg", t:"f", s:"38 KB"}
+  ]},
+  {n:"Documents", t:"d", c:[
+    {n:"readme.txt", t:"f", s:"1.2 KB"},
+    {n:"license.txt", t:"f", s:"1.1 KB"}
+  ]},
+  {n:"Android", t:"d", c:[
+    {n:"data", t:"d", c:[]},
+    {n:"obb", t:"d", c:[]}
+  ]}
+]};
+var fsStack = [FS];
+function buildFiles(b){
+  b.innerHTML = '<div id="fsPath"></div><div id="fsBody"></div>';
+  fsStack = [FS];
+  renderFs();
+}
+function renderFs(){
+  var node = fsStack[fsStack.length-1];
+  var path = "内部存储";
+  for(var i=1;i<fsStack.length;i++){ path += " / " + fsStack[i].n; }
+  el("fsPath").innerHTML = path;
+  var html = "";
+  if(fsStack.length>1){
+    html += '<div class="fitem" onclick="QTab.fsUp()"><i style="background:#5a6b73"></i>.. 上一级</div>';
+  }
+  var items = node.c || [];
+  for(var j=0;j<items.length;j++){
+    var it = items[j];
+    var ic = it.t==="d" ? '<i></i>' : '<i class="f"></i>';
+    var meta = it.t==="d" ? (it.c?it.c.length+" 项":"文件夹") : (it.s||"");
+    html += '<div class="fitem" onclick="QTab.fsOpen('+j+')">'+ic+it.n+'<em>'+meta+'</em></div>';
+  }
+  if(!items.length) html += '<div style="color:#67737a;font-size:13px;">此文件夹为空</div>';
+  el("fsBody").innerHTML = html;
+}
+function fsOpen(i){
+  var node = fsStack[fsStack.length-1];
+  var it = (node.c||[])[i];
+  if(!it) return;
+  if(it.t==="d"){ fsStack.push(it); renderFs(); }
+  else toast(it.n);
+}
+function fsUp(){ if(fsStack.length>1){ fsStack.pop(); renderFs(); } }
+
+/* ============================================================
+   应用 6：浏览器
+   ============================================================ */
+function buildWeb(b){
+  b.innerHTML =
+    '<div id="urlBar">'+
+      '<input class="f" id="urlInput" type="text" placeholder="输入网址，例如 example.com" />'+
+      '<span class="btn pri" onclick="QTab.go()">打开</span>'+
+    '</div>'+
+    '<div id="webStart">'+
+      '<b style="color:#cfd8dc;font-weight:normal;">浏览器</b><br>'+
+      '· 仅支持 http / https 网页，本页通过 WebView 内嵌 iframe 加载<br>'+
+      '· 部分网站会拒绝被嵌入，属正常现象<br>'+
+      '· 需要设备已连接网络'+
+    '</div>'+
+    '<iframe id="fr" style="display:none"></iframe>';
+}
+function goUrl(){
+  var inp = el("urlInput"); if(!inp) return;
+  var u = inp.value.replace(/^\s+|\s+$/g,"");
+  if(!u) return;
+  if(!/^https?:\/\//i.test(u)) u = "http://" + u;
+  var fr = el("fr");
+  fr.style.display = "block";
+  el("webStart").style.display = "none";
+  fr.src = u;
+}
+
+/* ============================================================
+   应用 7：设置
+   ============================================================ */
+function buildSet(b){
+  var th = [["blue","#33b5e5"],["green","#99cc00"],["orange","#ffbb33"],["purple","#aa66cc"]];
+  var html = '<div class="h2">外观</div>';
+  html += '<div class="row">主题色<div style="margin-top:10px">';
+  for(var i=0;i<th.length;i++){
+    var on = S.theme===th[i][0] ? "dot on" : "dot";
+    html += '<span class="'+on+'" style="background:'+th[i][1]+'" onclick="QTab.setTheme(\''+th[i][0]+'\')"></span>';
+  }
+  html += '</div></div>';
+  html += '<div class="h2">壁纸</div><div class="row">';
+  html += '<span class="btn" onclick="QTab.setWall(\'space\')">深空</span>&nbsp;';
+  html += '<span class="btn" onclick="QTab.setWall(\'aurora\')">极光</span>&nbsp;';
+  html += '<span class="btn" onclick="QTab.setWall(\'black\')">纯黑</span>';
+  html += '</div>';
+  html += '<div class="h2">时间</div>';
+  html += '<div class="row" onclick="QTab.toggle24()">24 小时制<div class="sw'+(S.h24?" on":"")+'" id="sw24"><i></i></div></div>';
+  html += '<div class="row" onclick="QTab.toggleSec()">显示秒<div class="sw'+(S.secs?" on":"")+'" id="swSec"><i></i></div></div>';
+  html += '<div class="h2">存储</div>';
+  html += '<div class="row">已用空间<span class="v">6.4 GB / 16 GB</span></div>';
+  html += '<div class="row">可用空间<span class="v">9.6 GB</span></div>';
+  html += '<div class="row" style="color:#ff8a65" onclick="QTab.wipe()">清空本机数据<span class="v">重置</span></div>';
+  html += '<div class="h2">系统</div>';
+  html += '<div class="row">版本<span class="v">Quiddre Tab OS 1.0</span></div>';
+  html += '<div class="row">内核<span class="v">WebKit 534.13</span></div>';
+  b.innerHTML = html;
+}
+function setTheme(n){ S.theme = n; save(); applyTheme(); refreshSet(); toast("主题已切换"); }
+function setWall(n){ S.wall = n; save(); applyTheme(); toast("壁纸已更换"); }
+function toggle24(){ S.h24 = !S.h24; save(); el("sw24").className = S.h24?"sw on":"sw"; tick(); }
+function toggleSec(){ S.secs = !S.secs; save(); el("swSec").className = S.secs?"sw on":"sw"; tick(); }
+function refreshSet(){
+  if(curId!=="set") return;
+  var b = el("body_set"); if(b) buildSet(b);
+}
+function wipe(){
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  S.theme="blue"; S.wall="space"; S.h24=true; S.secs=true;
+  S.notes=[{t:"欢迎",b:"这是 Quiddre Tab OS 的便签。",ts:0}];
+  save(); applyTheme(); refreshSet(); toast("已恢复出厂设置");
+}
+
+/* ============================================================
+   应用 8：关于本机
+   ============================================================ */
+function buildAbout(b){
+  b.innerHTML =
+    '<div style="text-align:center;padding:14px 0 6px;">'+
+      '<div style="width:76px;height:76px;margin:0 auto;border-radius:16px;background:-webkit-linear-gradient(top,#2b2b2b,#0d0d0d);border:1px solid #333;line-height:76px;font-size:36px;font-family:Georgia,serif;color:#33b5e5;">Q</div>'+
+      '<div style="font-size:18px;margin-top:12px;">Quiddre Tab OS</div>'+
+      '<div style="font-size:12px;color:#7d8a92;margin-top:4px;">版本 1.0 (build 100)</div>'+
+    '</div>'+
+    '<div class="h2">设备信息</div>'+
+    '<div class="row">型号<span class="v">Quiddre Tab 10.1</span></div>'+
+    '<div class="row">系统<span class="v">Android 3.0 (Honeycomb, API 11)</span></div>'+
+    '<div class="row">屏幕<span class="v">1280 × 800 (10.1 英寸)</span></div>'+
+    '<div class="row">内核<span class="v">WebKit 534.13</span></div>'+
+    '<div class="row">运行环境<span class="v">HTML + CSS + ES5</span></div>'+
+    '<div class="h2">关于</div>'+
+    '<div class="row" style="font-size:13px;color:#9aa7ae;line-height:1.7;">'+
+      'Quiddre Tab OS 是一个纯前端实现的平板桌面系统外壳，界面按 Android 3.0 Holo 风格绘制，'+
+      '不依赖任何外部库，可在老旧 WebView 中运行。'+
+    '</div>';
+}
+
+/* ============================================================
+   最近任务
+   ============================================================ */
+function showRecent(){
+  var list = el("recentList"), html = "";
+  var src = recents.length ? recents : ["clock","calc","note","sketch"];
+  for(var i=0;i<src.length;i++){
+    var a = appById(src[i]); if(!a) continue;
+    html += '<div class="card" onclick="QTab.open(\''+a.id+'\')">'+
+            '<div class="ci">'+a.id.toUpperCase()+'</div>'+
+            '<div class="cn">'+a.name+'</div></div>';
+  }
+  if(!html) html = '<div style="color:#7d8a92">暂无最近任务</div>';
+  list.innerHTML = html;
+  el("recent").className = "on";
+}
+
+/* ---------- 曝光给内联事件 ---------- */
+window.QTab = {
+  open: openApp,
+  home: function(){ location.hash = ""; },
+  calc: calcPress,
+  noteSel: noteSel, noteSave: noteSave, noteNew: noteNew, noteDel: noteDel,
+  pen: pen, penWide: penWide, clearCanvas: clearCanvas,
+  fsOpen: fsOpen, fsUp: fsUp,
+  go: goUrl,
+  setTheme: setTheme, setWall: setWall, toggle24: toggle24, toggleSec: toggleSec, wipe: wipe,
+  toast: toast
+};
+
+/* ============================================================
+   启动
+   ============================================================ */
+defApp("clock",  "时钟",  "i-clock",  buildClock);
+defApp("calc",   "计算器","i-calc",   buildCalc);
+defApp("note",   "便签",  "i-note",   buildNotes);
+defApp("sketch", "画板",  "i-sketch", buildSketch);
+defApp("files",  "文件",  "i-files",  buildFiles);
+defApp("web",    "浏览器","i-web",    buildWeb);
+defApp("set",    "设置",  "i-set",    buildSet);
+defApp("about",  "关于",  "i-about",  buildAbout);
+
+load();
+applyTheme();
+renderHome();
+tick();
+setInterval(tick, 1000);
+
+/* 系统栏 */
+el("btnBack").onclick = function(){
+  if(location.hash){ location.hash = ""; }
+  else { toast("已在桌面"); }
+};
+el("btnHome").onclick = function(){ location.hash = ""; };
+el("btnRec").onclick  = showRecent;
+el("recent").onclick  = function(e){ if(e.target===this) this.className=""; };
+el("statusbar").onclick = function(){
+  var n = el("notif");
+  n.className = (n.className==="on") ? "" : "on";
+};
+document.onclick = function(e){
+  var n = el("notif");
+  if(n.className!=="on") return;
+  var t = e.target;
+  while(t){ if(t.id==="notif" || t.id==="statusbar") return; t = t.parentNode; }
+  n.className = "";
+};
+
+route();
+
+})();
+</script>
+</body>
+</html>
