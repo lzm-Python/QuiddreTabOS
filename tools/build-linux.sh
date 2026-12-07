@@ -19,7 +19,8 @@ echo "SDK: $SDK"
 rm -rf "$BUILD"
 mkdir -p "$BUILD/dex" "$BUILD/classes" "$DIST"
 
-# 1. 同步 H5 资源
+# 1. 同步 H5 资源（assets 目录不在仓库中，需先创建）
+mkdir -p "$ROOT/android/assets"
 cp "$ROOT/web/index.html" "$ROOT/android/assets/index.html"
 
 # 2. 资源编译
