@@ -48,7 +48,8 @@ Remove-Item $build -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $build, "$build\dex", "$build\classes", $dist | Out-Null
 Write-Host "[3/8] 清理构建目录"
 
-# ---------- 4. 同步 H5 资源 ----------
+# ---------- 4. 同步 H5 资源（assets 不在仓库中，需先创建） ----------
+New-Item -ItemType Directory -Force -Path (Join-Path $android "assets") | Out-Null
 Copy-Item (Join-Path $root "web\index.html") (Join-Path $android "assets\index.html") -Force
 if (-not (Test-Path (Join-Path $android "res\drawable-mdpi\ic_launcher.png"))) {
   $py = (Get-Command python -ErrorAction SilentlyContinue).Source
