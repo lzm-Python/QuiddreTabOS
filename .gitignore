@@ -1,0 +1,11 @@
+# 构建产物
+build/
+dist/
+
+# 生成的图标
+android/res/drawable-*/ic_launcher.png
+
+# 系统
+Thumbs.db
+.DS_Store
+*.log
