@@ -1,0 +1,63 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install build-tools and platform
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Generate launcher icons
+        run: python3 tools/gen_icon.py android/res --no-docs
+
+      - name: Build APK
+        run: bash tools/build-linux.sh
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QuiddreTabOS-apk
+          path: dist/*.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Quiddre Tab OS 1.0
+          body: |
+            Quiddre Tab OS 1.0 —— 面向 Android 3.0 (API 11) 的 HTML + CSS 平板系统外壳。
+
+            **安装包**
+            - `QuiddreTabOS-1.0.apk`，minSdk 11，可直接安装到 Android 3.0 及以上设备
+
+            **内置应用**
+            时钟、计算器、便签、画板、文件、浏览器、设置、关于
+
+            **技术要点**
+            - 界面全部由 HTML + CSS 绘制，图标用 div 拼绘，无位图、无外部库
+            - 只用绝对定位与 float，规避 flex/grid/CSS 变量，适配 WebKit 534.13
+            - 纯 ES5 脚本，hash 路由，返回键逐级回退
+
+            源码见本仓库，构建方式见 README。
+          files: dist/QuiddreTabOS-1.0.apk
+          fail_on_unmatched_files: true
